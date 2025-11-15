@@ -1,17 +1,17 @@
 import { useMemo } from "react";
 import { SplatMesh, dyno } from "@sparkjsdev/spark";
-import * as THREE from "three";
 
 interface BookshelfProps {
-  animationTime: dyno.DynoVec3<THREE.Vector3>;
+  animationX: dyno.DynoFloat<string>;
+  animationY: dyno.DynoFloat;
 }
-export const Bookshelf = ({ animationTime }: BookshelfProps) => {
+export const Bookshelf = ({ animationX, animationY }: BookshelfProps) => {
   const elapsedTime = useMemo(() => dyno.dynoFloat(0), []);
   const bookshelfHeight = useMemo(() => dyno.dynoFloat(2.61), []);
 
   const bookshelfSplat = useMemo(() => {
     const bookshelf = new SplatMesh({
-      url: "/Bookshelf.sog",
+      url: "Bookshelf.sog",
       objectModifier: dyno.dynoBlock(
         { gsplat: dyno.Gsplat },
         { gsplat: dyno.Gsplat },
@@ -19,7 +19,8 @@ export const Bookshelf = ({ animationTime }: BookshelfProps) => {
           const myDyno = new dyno.Dyno({
             inTypes: {
               gsplat: dyno.Gsplat,
-              animation: "vec3",
+              animationX: "float",
+              animationY: "float",
               elapsedTime: "float",
               height: "float",
             },
@@ -96,16 +97,18 @@ export const Bookshelf = ({ animationTime }: BookshelfProps) => {
             ],
             statements: ({ inputs, outputs }) =>
               dyno.unindentLines(`
+                vec3 animation = vec3(${inputs.animationX}, ${inputs.animationY}, 0.0);
                 ${outputs.gsplat} = ${inputs.gsplat};
-                ${outputs.gsplat}.rgba = recolor(${inputs.gsplat}.center, ${inputs.gsplat}.scales, ${inputs.gsplat}.rgba, ${inputs.animation});
-                ${outputs.gsplat}.center = floaterMovement(${inputs.gsplat}.center, ${inputs.elapsedTime}, ${inputs.animation});
-                ${outputs.gsplat}.center.xz = shockwaveMovement(${inputs.gsplat}.center, ${inputs.animation});
-                ${outputs.gsplat}.scales = getCombinedScale(${inputs.gsplat}.center, ${inputs.gsplat}.scales, ${inputs.animation});
+                ${outputs.gsplat}.rgba = recolor(${inputs.gsplat}.center, ${inputs.gsplat}.scales, ${inputs.gsplat}.rgba, animation);
+                ${outputs.gsplat}.center = floaterMovement(${inputs.gsplat}.center, ${inputs.elapsedTime}, animation);
+                ${outputs.gsplat}.center.xz = shockwaveMovement(${inputs.gsplat}.center, animation);
+                ${outputs.gsplat}.scales = getCombinedScale(${inputs.gsplat}.center, ${inputs.gsplat}.scales, animation);
               `),
           });
           gsplat = myDyno.apply({
             gsplat,
-            animation: animationTime,
+            animationX: animationX,
+            animationY: animationY,
             elapsedTime: elapsedTime,
             height: bookshelfHeight,
           }).gsplat;
@@ -120,7 +123,7 @@ export const Bookshelf = ({ animationTime }: BookshelfProps) => {
     });
 
     return bookshelf;
-  }, [animationTime, elapsedTime, bookshelfHeight]);
+  }, [animationX, animationY, elapsedTime, bookshelfHeight]);
   return (
     <>
       <group rotation={[Math.PI, 0, 0]} position={[0, 0, 0]}>

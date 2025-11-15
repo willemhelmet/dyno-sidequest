@@ -5,7 +5,7 @@ export const CatWithDyno = () => {
   const catSplat = useMemo(() => {
     const animateT = dyno.dynoFloat(0);
     const cat = new SplatMesh({
-      url: "/cat.sog",
+      url: "cat.sog",
       objectModifier: dyno.dynoBlock(
         { gsplat: dyno.Gsplat },
         { gsplat: dyno.Gsplat },

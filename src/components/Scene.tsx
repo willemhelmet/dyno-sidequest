@@ -1,4 +1,3 @@
-// lib
 import { useMemo, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import { useControls, button } from "leva";
@@ -7,7 +6,6 @@ import { dyno } from "@sparkjsdev/spark";
 import { SparkRenderer } from "./spark/SparkRenderer";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import * as THREE from "three";
 // whp
 import { CatWithDyno } from "./splats/Cat";
 import { SplatPlaneWithDyno } from "./splats/SplatPlaneWithDyno";
@@ -15,8 +13,12 @@ import { Bookshelf } from "./splats/Bookshelf";
 
 export const Scene = () => {
   const renderer = useThree((state) => state.gl);
-  const animateT: dyno.DynoVec3<THREE.Vector3> = useMemo(
-    () => dyno.dynoVec3(new THREE.Vector3(0, 0, 0)),
+  const animateX = useMemo(
+    () => dyno.dynoFloat(0) as dyno.DynoFloat<"value">,
+    [],
+  );
+  const animateY = useMemo(
+    () => dyno.dynoFloat(0) as dyno.DynoFloat<"value">,
     [],
   );
   const [animationTrigger, setAnimationTrigger] = useState(0);
@@ -24,14 +26,15 @@ export const Scene = () => {
   useGSAP(
     () => {
       const tl = gsap.timeline();
-      tl.set(animateT.value, { x: 0, y: 0 });
-      tl.to(animateT.value, {
-        x: 1,
+      tl.set(animateX, { value: 0 });
+      tl.set(animateY, { value: 0 });
+      tl.to(animateX, {
+        value: 1,
         duration: 1.5,
         ease: "power1.inOut",
       });
-      tl.to(animateT.value, {
-        y: 1,
+      tl.to(animateY, {
+        value: 1,
         duration: 1.5,
         delay: 0.5,
         ease: "power1.inOut",
@@ -72,7 +75,9 @@ export const Scene = () => {
       <SparkRenderer args={[sparkRendererArgs]}>
         {activeSplat === "cat" && <CatWithDyno />}
         {activeSplat === "plane" && <SplatPlaneWithDyno />}
-        {activeSplat === "bookshelf" && <Bookshelf animationTime={animateT} />}
+        {activeSplat === "bookshelf" && (
+          <Bookshelf animationX={animateX} animationY={animateY} />
+        )}
       </SparkRenderer>
       {/* <axesHelper /> */}
     </>
